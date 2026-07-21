@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocolo Clínico PCR</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+    body {
+        background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0d0d2b 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    .container {
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 55px 65px;
+        border-radius: 30px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        max-width: 650px;
+        width: 90%;
+        transition: all 0.5s ease;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 15px;
+    }
+
+    .logo .heart {
+        color: #ff4757;
+        font-size: 2.2rem;
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.2); }
+    }
+
+    .logo h2 {
+        color: #ff4757;
+        font-size: 0.9rem;
+        font-weight: 400;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+    }
+
+    .titulo-principal {
+        color: #fff;
+        font-size: 2.6rem;
+        font-weight: 700;
+        margin: 10px 0 8px 0;
+        text-shadow: 0 0 50px rgba(255, 71, 87, 0.15);
+    }
+
+    .subtitulo {
+        color: rgba(255, 255, 255, 0.4);
+        font-size: 0.95rem;
+        letter-spacing: 2px;
+        margin-bottom: 30px;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        padding-bottom: 25px;
+    }
+
+    .btn-iniciar {
+        background: linear-gradient(135deg, #ff4757, #c0392b);
+        color: #fff;
+        border: none;
+        padding: 18px 55px;
+        font-size: 1.3rem;
+        font-weight: 700;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 0 40px rgba(255, 71, 87, 0.2);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .btn-iniciar:hover {
+        transform: scale(1.06);
+        box-shadow: 0 0 60px rgba(255, 71, 87, 0.4);
+        background: linear-gradient(135deg, #ff6b7a, #e74c3c);
+    }
+
+    .btn-iniciar:active {
+        transform: scale(0.97);
+    }
+
+    /* ===== MENSAGEM DE RESULTADO ===== */
+    .resultado {
+        display: none;
+        margin-top: 25px;
+        padding: 20px 25px;
+        border-radius: 15px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        animation: fadeIn 0.6s ease;
+    }
+
+    .resultado.emergencia {
+        display: block;
+        background: rgba(255, 71, 87, 0.10);
+        border: 2px solid #ff4757;
+        color: #ff4757;
+        box-shadow: 0 0 30px rgba(255, 71, 87, 0.06);
+    }
+
+    .resultado.alerta {
+        display: block;
+        background: rgba(255, 165, 0, 0.10);
+        border: 2px solid #ffa502;
+        color: #ffa502;
+        box-shadow: 0 0 30px rgba(255, 165, 0, 0.06);
+    }
+
+    .resultado .emoji-grande {
+        font-size: 3rem;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .resultado .detalhe {
+        font-size: 0.85rem;
+        font-weight: 400;
+        opacity: 0.7;
+        margin-top: 5px;
+    }
+
+    .footer {
+        margin-top: 30px;
+        color: rgba(255, 255, 255, 0.08);
+        font-size: 0.65rem;
+        letter-spacing: 2px;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+</head>
+<body>
+
+<div class="container" id="paginaPrincipal">
+    <div class="logo">
+        <span class="heart">❤️</span>
+        <h2>Protocolo Clínico</h2>
+        <span class="heart">❤️</span>
+    </div>
+    <h1 class="titulo-principal">PCR</h1>
+    <p class="subtitulo">Parada Cardiorrespiratória • Atendimento emergencial</p>
+    <button class="btn-iniciar" id="btnIniciar">▶ Iniciar</button>
+
+    <!-- Div de resultado -->
+    <div id="resultado" class="resultado"></div>
+
+    <div class="footer">• 2026 •</div>
+</div>
+
+<script>
+    // ===== FUNÇÃO PARA EXIBIR RESULTADO =====
+    function mostrarResultado(tipo) {
+        const divResultado = document.getElementById('resultado');
+        
+        if (tipo === 'sim') {
+            divResultado.className = 'resultado emergencia';
+            divResultado.innerHTML = `
+                <span class="emoji-grande">🚨</span>
+                Chame um médico imediatamente!
+                <div class="detalhe">Encaminhe o caso ao profissional responsável</div>
+            `;
+        } else if (tipo === 'nao') {
+            divResultado.className = 'resultado alerta';
+            divResultado.innerHTML = `
+                <span class="emoji-grande">🫀</span>
+                Inicie compressões torácicas e verifique o ritmo o mais rápido possível
+                <div class="detalhe">30 compressões : 2 ventilações • 100-120 compressões/min</div>
+            `;
+        }
+    }
+
+    // ===== BOTÃO INICIAR =====
+    document.getElementById('btnIniciar').addEventListener('click', function() {
+
+        // Limpa resultado anterior
+        document.getElementById('resultado').className = 'resultado';
+
+        // ===== ABRE A JANELA DA PERGUNTA =====
+        const janelaPergunta = window.open('', '_blank', 
+            'width=580,height=420,resizable=no,scrollbars=no,menubar=no,status=no'
+        );
+
+        if (!janelaPergunta) {
+            alert('Por favor, permita pop-ups neste site para continuar.');
+            return;
+        }
+
+        janelaPergunta.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Protocolo PCR - Formação</title>
+                <style>
+                    * { margin:0; padding:0; box-sizing:border-box; }
+                    body {
+                        background: linear-gradient(135deg, #0d0d1a, #1a0a0a);
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        height: 100vh;
+                        font-family: 'Segoe UI', Arial, sans-serif;
+                    }
+                    .card {
+                        background: rgba(255,255,255,0.03);
+                        backdrop-filter: blur(8px);
+                        border: 1px solid rgba(255,255,255,0.06);
+                        padding: 45px 50px;
+                        border-radius: 25px;
+                        text-align: center;
+                        box-shadow: 0 15px 50px rgba(0,0,0,0.7);
+                        max-width: 520px;
+                        width: 90%;
+                    }
+                    .icone { font-size: 3rem; margin-bottom: 12px; }
+                    h2 {
+                        color: #fff;
+                        font-size: 1.6rem;
+                        font-weight: 600;
+                        margin-bottom: 8px;
+                    }
+                    .pergunta {
+                        color: rgba(255,255,255,0.65);
+                        font-size: 1.1rem;
+                        margin-bottom: 10px;
+                        font-weight: 300;
+                    }
+                    .destaque {
+                        color: #ffa502;
+                        font-weight: 600;
+                        font-size: 1.2rem;
+                        margin-bottom: 25px;
+                        padding: 8px;
+                        background: rgba(255,165,0,0.06);
+                        border-radius: 10px;
+                        border: 1px solid rgba(255,165,0,0.08);
+                    }
+                    .botoes {
+                        display: flex;
+                        gap: 25px;
+                        justify-content: center;
+                        flex-wrap: wrap;
+                    }
+                    .btn {
+                        padding: 14px 40px;
+                        font-size: 1.2rem;
+                        font-weight: 700;
+                        border: none;
+                        border-radius: 50px;
+                        cursor: pointer;
+                        transition: all 0.3s ease;
+                        text-transform: uppercase;
+                        letter-spacing: 1px;
+                        min-width: 120px;
+                    }
+                    .btn-sim {
+                        background: linear-gradient(135deg, #ff4757, #c0392b);
+                        color: #fff;
+                        box-shadow: 0 0 30px rgba(255,71,87,0.15);
+                    }
+                    .btn-sim:hover {
+                        transform: scale(1.08);
+                        box-shadow: 0 0 50px rgba(255,71,87,0.3);
+                    }
+                    .btn-nao {
+                        background: linear-gradient(135deg, #2ed573, #1e7e34);
+                        color: #fff;
+                        box-shadow: 0 0 30px rgba(46,213,115,0.15);
+                    }
+                    .btn-nao:hover {
+                        transform: scale(1.08);
+                        box-shadow: 0 0 50px rgba(46,213,115,0.3);
+                    }
+                    .btn:active { transform: scale(0.95); }
+                    .rodape {
+                        margin-top: 25px;
+                        color: rgba(255,255,255,0.06);
+                        font-size: 0.6rem;
+                        letter-spacing: 2px;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="card">
+                    <div class="icone">🏥</div>
+                    <h2>Protocolo PCR</h2>
+                    <p class="pergunta">Você se formou na</p>
+                    <div class="destaque">Cesumar ou Uningá?</div>
+                    <div class="botoes">
+                        <button class="btn btn-sim" id="simBtn">Sim</button>
+                        <button class="btn btn-nao" id="naoBtn">Não</button>
+                    </div>
+                    <div class="rodape">• protocolo clínico •</div>
+                </div>
+
+                <script>
+                    // ===== BOTÃO SIM (Cesumar/Uningá) =====
+                    document.getElementById('simBtn').addEventListener('click', function() {
+                        window.close();
+                        window.opener.mostrarResultado('sim');
+                    });
+
+                    // ===== BOTÃO NÃO =====
+                    document.getElementById('naoBtn').addEventListener('click', function() {
+                        window.close();
+                        window.opener.mostrarResultado('nao');
+                    });
+                <\/script>
+            </body>
+            </html>
+        `);
+
+        janelaPergunta.document.close();
+    });
+</script>
+</body>
+</html>
